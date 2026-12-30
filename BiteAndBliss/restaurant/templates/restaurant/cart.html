@@ -1,0 +1,88 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cart | Bite & Bliss</title>
+    <link rel="stylesheet" href="{% static 'restaurant/style.css' %}">
+</head>
+
+<body>
+
+    <header>
+        <nav class="navbar">
+            <a href="{% url 'home' %}" class="logo">Bite<span>&</span>Bliss.</a>
+            <a href="{% url 'home' %}" class="primary-btn">Continue Shopping</a>
+        </nav>
+    </header>
+
+    <section class="cart-page">
+
+        <h1>Your Shopping Cart</h1>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        {% if items %}
+
+            {% for item in items %}
+
+                <div class="cart-row">
+
+                    <div>
+                        <h3>{{ item.dish.name }}</h3>
+                        <p>₹{{ item.dish.price }} × {{ item.quantity }}</p>
+                        <strong>Subtotal: ₹{{ item.subtotal }}</strong>
+                    </div>
+
+                    <form method="POST" action="{% url 'remove_from_cart' item.dish.id %}">
+                        {% csrf_token %}
+                        <button class="remove-btn" type="submit">Remove</button>
+                    </form>
+
+                </div>
+
+            {% endfor %}
+
+            <h2 class="cart-page-total">Total: ₹{{ total }}</h2>
+
+            <div class="checkout-form">
+
+                <h2>Customer Details</h2>
+
+                <form method="POST" action="{% url 'place_order' %}">
+                    {% csrf_token %}
+
+                    <input type="text" name="customer_name" placeholder="Your Name" maxlength="150" required>
+
+                    <input type="email" name="email" placeholder="Email Address" required>
+
+                    <input type="tel" name="phone" placeholder="Phone Number" maxlength="15" required>
+
+                    <textarea name="address" placeholder="Delivery Address" required></textarea>
+
+                    <button type="submit" class="checkout-btn">
+                        Place Order
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% else %}
+
+            <p>Your cart is empty!</p>
+            <a href="{% url 'home' %}" class="primary-btn">Explore Menu</a>
+
+        {% endif %}
+
+    </section>
+
+</body>
+</html>

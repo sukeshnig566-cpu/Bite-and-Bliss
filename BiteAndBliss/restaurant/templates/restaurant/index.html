@@ -1,0 +1,210 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bite & Bliss | Fresh Food, Happy Mood</title>
+
+    <link rel="stylesheet" href="{% static 'restaurant/style.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header>
+        <nav class="navbar">
+            <a href="#" class="logo">Bite<span>&</span>Bliss.</a>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#menu">Our Menu</a></li>
+                <li><a href="#about">About Us</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+
+            <div class="nav-right">
+                <button class="cart-btn" id="cartButton">
+                    🛒 <span id="cartCount">0</span>
+                </button>
+                <button class="menu-toggle" id="menuToggle">☰</button>
+            </div>
+            {% if messages %}
+    {% for message in messages %}
+        <p class="message">{{ message }}</p>
+    {% endfor %}
+{% endif %}
+        </nav>
+    </header>
+
+
+    <!-- HERO SECTION -->
+    <section class="hero" id="home">
+
+        <div class="hero-content">
+            <p class="eyebrow">GOOD FOOD. GOOD MOOD.</p>
+
+            <h1>Delicious food,<br>
+                <span>made with love.</span>
+            </h1>
+
+            <p class="hero-description">
+                Fresh ingredients, unforgettable flavours and
+                a little happiness served on every plate.
+            </p>
+
+            <a href="#menu" class="primary-btn">Explore Our Menu →</a>
+
+            <div class="hero-info">
+                <div>
+                    <strong>4.9 ★</strong>
+                    <small>Customer Rating</small>
+                </div>
+                <div>
+                    <strong>100%</strong>
+                    <small>Fresh Ingredients</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-image">
+            <img src="https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=1000" alt="Delicious restaurant food">
+            <div class="image-tag">
+                <span>✦</span>
+                Freshly prepared, always.
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- MENU SECTION -->
+    <section class="menu-section" id="menu">
+        <form method="GET" action="{% url 'home' %}" class="search-form">
+           <input type="text" name="q" placeholder="Search your favourite dishes..." value="{{ query }}"> <button type="submit">Search</button>
+        </form>
+
+        <div class="section-heading">
+            <p class="eyebrow">TASTE THE DIFFERENCE</p>
+            <h2>Our Popular Menu</h2>
+            <p>Good food brings people together. Find your favourite.</p>
+        </div>
+
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-category="all">All</button>
+            <button class="filter-btn" data-category="pizza">Pizza</button>
+            <button class="filter-btn" data-category="burger">Burgers</button>
+            <button class="filter-btn" data-category="pasta">Pasta</button>
+            <button class="filter-btn" data-category="dessert">Desserts</button>
+        </div>
+
+       <div class="food-grid">
+
+    {% for dish in dishes %}
+
+    <div class="food-card">
+
+        <img src="{{ dish.image.url }}" alt="{{ dish.name }}">
+
+        <div class="food-details">
+
+            <span class="food-category">
+                {{ dish.get_category_display }}
+            </span>
+
+            <h3>{{ dish.name }}</h3>
+
+            <p>{{ dish.description }}</p>
+
+            <div class="food-bottom">
+
+                <strong>₹{{ dish.price }}</strong>
+
+                <form method="POST" action="{% url 'add_to_cart' dish.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="add-btn">+</button>
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+    <p>No dishes found. Try another search.</p>
+
+    {% endfor %}
+
+</div>
+
+    </section>
+
+
+    <!-- ABOUT SECTION -->
+    <section class="about-section" id="about">
+
+        <div class="about-image">
+            <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=900" alt="Restaurant interior">
+        </div>
+
+        <div class="about-content">
+            <p class="eyebrow">A LITTLE ABOUT US</p>
+            <h2>More than food.<br><span>It's an experience.</span></h2>
+            <p>
+                At Bite & Bliss, we believe every meal deserves
+                to be special. From carefully selected ingredients
+                to freshly prepared dishes, we bring flavour and
+                happiness to your table.
+            </p>
+            <a href="#contact" class="primary-btn">Get In Touch →</a>
+        </div>
+
+    </section>
+
+
+    <!-- CONTACT SECTION -->
+    <section class="contact-section" id="contact">
+        <p class="eyebrow">WE WOULD LOVE TO SEE YOU</p>
+        <h2>Good food is waiting for you.</h2>
+        <p>Have questions or want to make a reservation?</p>
+        <a href="mailto:hello@biteandbliss.com" class="primary-btn">Contact Us →</a>
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer>
+        <a href="#" class="logo">Bite<span>&</span>Bliss.</a>
+        <p>© 2026 Bite & Bliss. Made with ♥ and good food.</p>
+    </footer>
+
+
+    <!-- CART MODAL -->
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-content">
+            <div class="cart-header">
+                <h2>Your Cart</h2>
+                <a href="{% url 'cart' %}" class="cart-btn">
+    🛒 My Cart
+</a>
+            </div>
+
+            <div id="cartItems"></div>
+
+            <div class="cart-total">
+                <strong>Total: ₹<span id="cartTotal">0</span></strong>
+            </div>
+
+            <button class="checkout-btn" id="checkoutBtn">Place Order</button>
+        </div>
+    </div>
+
+    <script src="{% static 'restaurant/script.js' %}"></script>
+
+</body>
+</html>
